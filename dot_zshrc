@@ -12,18 +12,15 @@ zstyle ':omz:update' mode auto      # update automatically without asking
 # Standard plugins can be found in $ZSH/plugins/
 standard_plugins=(
   git
-  z
   chezmoi
   history
 )
 
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-custom_plugins=(
-  zsh-autosuggestions
-  zsh-syntax-highlighting
-  fast-syntax-highlighting
-  zsh-autocomplete
-)
+# NOTE: zsh-autosuggestions and fast-syntax-highlighting are installed by the
+# system package manager (Homebrew / pacman / apt), NOT in $ZSH_CUSTOM/plugins/.
+# Oh My Zsh cannot resolve them from the plugins=() array, so they are
+# sourced directly at the end of this file instead.
+custom_plugins=()
 
 plugins=( "${standard_plugins[@]}" "${custom_plugins[@]}" ) 
 
@@ -47,17 +44,66 @@ fi
 # Oh-My-Posh
 THEME_FILE_OH_MY_POSH="$HOME/.config/oh-my-posh/themes/atomic.omp.json"
 
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
+if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && command -v oh-my-posh >/dev/null 2>&1; then
   if [ -f $THEME_FILE_OH_MY_POSH ]; then
     eval "$(oh-my-posh init zsh --config $THEME_FILE_OH_MY_POSH)"
   else
     echo "Theme oh-my-posh configured is missing: $THEME_FILE_OH_MY_POSH. Back to default."
-    eval "$(oh-my-posh init)"
+    eval "$(oh-my-posh init zsh)"
   fi
 fi
 
-eval "$(bw completion --shell zsh); compdef _bw bw;"
+# Zoxide (replaces the `z` plugin)
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh)"
+fi
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+command -v pyenv >/dev/null 2>&1 && eval "$(pyenv init - zsh)"
+
+# --- External zsh plugins (cross-platform) --------------------------------
+# Must stay at the very END of .zshrc.
+# fast-syntax-highlighting must be sourced LAST of all.
+#
+# Plugin locations differ per distro/package manager, so we probe a list of
+# candidates and source the first one that exists:
+#   macOS (Apple Silicon) : /opt/homebrew/share/...
+#   macOS (Intel) / brew   : /usr/local/share/...
+#   Linuxbrew              : /home/linuxbrew/.linuxbrew/share/...
+#   Arch                   : /usr/share/zsh/plugins/...
+#   Debian/Ubuntu/Fedora   : /usr/share/...
+#   manual git clone       : $ZSH_CUSTOM/plugins/...
+_zsh_source_first() {
+  local candidate
+  for candidate in "$@"; do
+    if [[ -r $candidate ]]; then
+      source $candidate
+      return 0
+    fi
+  done
+  return 1
+}
+
+_zsh_source_first \
+  /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /home/linuxbrew/.linuxbrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  ${ZSH_CUSTOM:-$ZSH/custom}/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+_zsh_source_first \
+  /opt/homebrew/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
+  /usr/local/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
+  /home/linuxbrew/.linuxbrew/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
+  /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
+  /usr/share/zsh/plugins/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
+  /usr/share/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh \
+  ${ZSH_CUSTOM:-$ZSH/custom}/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+
+unset -f _zsh_source_first
