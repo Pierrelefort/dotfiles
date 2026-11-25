@@ -99,4 +99,8 @@ fi
 #fi
 
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
+copy() { printf "]52;c;%s" "$(base64 | tr -d "
+")"; }
 
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac

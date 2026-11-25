@@ -52,6 +52,25 @@
           "type": "git"
         },
         {
+          "background": "#88498F",
+          "background_templates": [
+            "{{ if not (or (eq .Output \"0\") (eq .Output \"\")) }}#ffeb95{{ end }}"
+          ],
+          "foreground": "#011627",
+          "powerline_symbol": "",
+          "properties": {
+            "shell": "bash",
+            "command": "command -v chezmoi >/dev/null 2>&1 && chezmoi status 2>/dev/null | awk 'END { print NR }' || echo ''"
+          },
+          "style": "powerline",
+          "template": "  cz {{ if eq .Output \"\" }}–{{ else if eq .Output \"0\" }}clean{{ else }}{{ .Output }} changed{{ end }} ",
+          "type": "command",
+          "cache": {
+            "duration": "10s",
+            "strategy": "session"
+          }
+        },
+        {
           "background": "#83769c",
           "foreground": "#ffffff",
           "properties": {
@@ -270,9 +289,7 @@
         },
         {
           "foreground": "#e0f8ff",
-          "foreground_templates": [
-            "{{ if gt .Code 0 }}#ef5350{{ end }}"
-          ],
+          "foreground_templates": ["{{ if gt .Code 0 }}#ef5350{{ end }}"],
           "properties": {
             "always_enabled": true
           },

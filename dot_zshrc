@@ -24,6 +24,10 @@ custom_plugins=()
 
 plugins=( "${standard_plugins[@]}" "${custom_plugins[@]}" ) 
 
+# Homebrew's /opt/homebrew/share is owned by us but group-writable (admin),
+# which trips oh-my-zsh's compaudit check. Skip that verification.
+ZSH_DISABLE_COMPFIX="true"
+
 if [ -f "$ZSH/oh-my-zsh.sh" ]; then
   source $ZSH/oh-my-zsh.sh
 else
@@ -107,3 +111,34 @@ _zsh_source_first \
   ${ZSH_CUSTOM:-$ZSH/custom}/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
 
 unset -f _zsh_source_first
+
+# --- package manager updates -------------------------------------------
+# Each entry: "<binary to check> <command to run>". Add a line to extend.
+UPDATERS=(
+  "npx    npx skills@latest update -g -y"
+  "brew   brew update && brew upgrade -y && brew cleanup"
+  "rustup rustup update"
+  "gh     gh extension upgrade --all"
+  "bun    bun upgrade"
+)
+
+up() {
+  local entry bin cmd
+  for entry in "${UPDATERS[@]}"; do
+    bin="${entry%% *}" cmd="${entry#* }"
+    command -v "$bin" >/dev/null 2>&1 || { echo "⏭  $bin"; continue; }
+    echo "\n▶  $bin"
+    eval "$cmd" || echo "✗  $bin failed"
+  done
+}
+
+# bun completions
+[ -s "/Users/pierre/.bun/_bun" ] && source "/Users/pierre/.bun/_bun"
+# Secrets live outside the tracked dotfiles: this repo is public.
+[ -f "$HOME/.config/zsh/secrets.zsh" ] && source "$HOME/.config/zsh/secrets.zsh"
+
+# GPG: give gpg a terminal for passphrase fallback
+export GPG_TTY=$(tty)
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac

@@ -1,0 +1,19 @@
+# This is Git's per-user configuration file.
+[user]
+	name = Pierre Lefort
+	email = pierre.lefort@arkhn.com
+	signingkey = C9FCE8C076495A02
+[commit]
+	gpgsign = true
+[tag]
+	gpgSign = true
+[trace2]
+	eventTarget = af_unix:stream:/Users/pierre/.git-ai/internal/daemon/trace2.sock
+	eventNesting = 10
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[push]
+	autoSetupRemote = true
