@@ -1,156 +1,117 @@
+/* Catppuccin Frappé */
+@define-color base    #101010;
+@define-color surface #1e1e1e;
+@define-color text    #c6d0f5;
+@define-color blue    #8caaee;
+@define-color sky     #99d1db;
+@define-color green   #a6d189;
+@define-color red     #e78284;
+@define-color pink    #ea999c;
+@define-color lavender #babbf1;
+@define-color yellow  #e5c890;
+
 * {
-  font-family: JetbrainsMono Nerd Font;
+  font-family: "MesloLGS Nerd Font", monospace;
   font-size: 10px;
   min-height: 0;
   padding-right: 2px;
   padding-left: 2px;
-  padding-bottom: 0px;
 }
 
 #waybar {
   background: transparent;
-  color: #c6d0f5;
-  margin: 2px 2px;
+  color: @text;
+  margin: 0 2px;
 }
 
 #workspaces {
   border-radius: 5px;
-  margin: 5px;
-  background: #101010;
-  margin-left: 2px;
+  margin: 5px 2px;
+  background: @base;
 }
 
 #workspaces button {
-  color: #babbf1;
+  color: @lavender;
   border-radius: 5px;
   padding: 0.4rem;
 }
 
 #workspaces button.active {
-  color: #99d1db;
-  border-radius: 5px;
+  color: @sky;
+}
+
+#workspaces button.empty {
+  color: #737994;
+}
+
+#workspaces button:hover {
+  background: @surface;
+  border: 0px solid transparent;
 }
 
 button {
   background: transparent;
 }
 
-#workspaces button:hover {
-  background: #1e1e1e;
-  border: 0px solid transparent;
-}
-
-#custom-music,
 #tray,
-#backlight,
 #clock,
 #battery,
 #pulseaudio,
 #network,
 #cpu,
 #memory,
-#custom-lock,
+#idle_inhibitor,
 #custom-power,
-#custom-weather,
-#custom-uptime,
-#custom-docker {
-  background-color: #101010;
+#custom-uptime {
+  background-color: @base;
   padding: 0.5rem 1rem;
   margin: 5px 0;
+  border-radius: 5px;
 }
 
 #clock {
-  color: #8caaee;
-  border-radius: 5px;
-}
-
-#custom-weather {
-  color: #8caaee;
-  margin-left: 0.5rem;
-  border-radius: 5px;
+  color: @blue;
 }
 
 #battery {
-  color: #a6d189;
+  color: @green;
 }
 
 #battery.charging {
-  color: #a6d189;
+  color: @green;
 }
 
 #battery.warning:not(.charging) {
-  color: #e78284;
+  color: @yellow;
 }
 
-#backlight {
-  color: #e5c890;
+#battery.critical:not(.charging) {
+  color: @red;
 }
 
-#backlight,
-#battery {
-  border-radius: 0;
+#cpu.warning,
+#memory.warning {
+  color: @yellow;
+}
+
+#cpu.critical,
+#memory.critical {
+  color: @red;
 }
 
 #pulseaudio {
-  color: #ea999c;
-  border-radius: 5px 0px 0px 5px;
+  color: @pink;
 }
 
-#custom-docker {
-  color: #85c1dc;
+#idle_inhibitor {
+  color: #737994;
 }
 
-#custom-music {
-  color: #ca9ee6;
-  border-radius: 5px;
-}
-
-#custom-lock {
-  color: #babbf1;
+#idle_inhibitor.activated {
+  color: @yellow;
 }
 
 #custom-power {
   margin-right: 1rem;
-  border-radius: 0px 5px 5px 0px;
-  color: #e78284;
-}
-
-#custom-docker.docker {
-  color: #85c1dc;
-}
-
-#custom-docker.docker-none {
-  color: #737994;
-}
-
-#custom-docker.docker-error {
-  color: #e78284;
-}
-
-#custom-weather.clear {
-  color: #e5c890; /* Sunny yellow */
-}
-
-#custom-weather.cloud {
-  color: #99d1db; /* Light blue */
-}
-
-#custom-weather.rain {
-  color: #8caaee; /* Blue */
-}
-
-#custom-weather.snow {
-  color: #c6d0f5; /* White-ish */
-}
-
-#custom-weather.thunder {
-  color: #ca9ee6; /* Purple */
-}
-
-#custom-weather.fog {
-  color: #b0b4bc; /* Gray */
-}
-
-#custom-weather.error {
-  color: #e78284; /* Red */
+  color: @red;
 }
